@@ -102,18 +102,19 @@ impl GlassApp {
             Kind::Open
         };
         let old = ui.ctx.last_painted(&REGIONS);
-        let pressed = match kind {
-            Kind::Open => old.picture_at(ui.ctx.input.press_origin, CARD),
-            _ => None,
-        };
-        let kind = match pressed {
-            Some(cover) => {
+        let kind = match kind {
+            Kind::Open => {
                 let now = app.history.len();
                 self.opened_covers.retain(|(_, at, _)| *at < now);
-                self.opened_covers.push((app.screen.clone(), now, cover));
-                Kind::Grow(cover)
+                match ui.ctx.pressed_picture(&REGIONS, CARD) {
+                    Some(cover) => {
+                        self.opened_covers.push((app.screen.clone(), now, cover));
+                        Kind::Grow(cover)
+                    }
+                    None => kind,
+                }
             }
-            None => kind,
+            _ => kind,
         };
         let start = ui.ctx.time;
         self.page_turn = Some(Turn { old, kind, start });

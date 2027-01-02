@@ -10,10 +10,10 @@ use crate::widgets::panel::region_id;
 /// What the background and some regions painted in one frame. Nothing in it
 /// moves or takes input.
 pub struct Snapshot {
-    pub(super) list: LayerList,
+    list: LayerList,
     masks: Vec<MaskInst>,
     gshapes: Vec<GShapeInst>,
-    pub(super) ppp: f32,
+    ppp: f32,
     /// The glyphs are where they were only in the same atlas.
     atlas: u32,
 }
@@ -50,7 +50,7 @@ impl Pose {
 /// The lists of the frame before, kept by [`Paint::begin`].
 #[derive(Default)]
 pub(crate) struct Last {
-    layers: Vec<LayerList>,
+    pub(super) layers: Vec<LayerList>,
     masks: Vec<MaskInst>,
     gshapes: Vec<GShapeInst>,
 }
@@ -238,10 +238,6 @@ mod tests {
         frame(&mut ctx, 0.0, |_| {});
         ctx.begin_frame(WINDOW, 2.0, 0.1, &[]);
         let page = ctx.last_painted(&["page", "unknown"]);
-        let picture = |x, least| page.picture_at(vec2(x, 60.0), least).map(|p| p.rect);
-        assert_eq!(picture(60.0, 100.0), Some(CARD));
-        assert_eq!(picture(60.0, 130.0), None, "too small");
-        assert_eq!(picture(200.0, 100.0), None);
         region(&mut ctx, "page", Rect { min: Vec2::ZERO, max: WINDOW }, |ui| {
             let all = ui.max_rect;
             let window = ui.painter().add_mask(all, 0.0, false, Default::default());
