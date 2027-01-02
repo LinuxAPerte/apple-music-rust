@@ -2067,7 +2067,7 @@ impl AppTrait for GlassApp {
             if !self.video.full {
                 self.draw_window_buttons(ctx, true);
             }
-            video::title_insets(self.window_buttons);
+            video::title_insets(ctx, self.window_buttons);
             self.follow_side_buttons(ctx, side_buttons::Scene::Video);
             self.handle_keyboard(ctx);
             return;
@@ -2156,7 +2156,7 @@ impl AppTrait for GlassApp {
             self.handle_window_input(ctx, phone::back_inset(&app, metrics, self.window_buttons));
             self.draw_window_buttons(ctx, app.dark);
             let (left, right) = shell::title_insets(self.window_buttons);
-            chrome::set_title_bar_insets(left, right);
+            shell::keep_from_title_bar(ctx, left, right);
             return;
         }
 
@@ -2296,7 +2296,7 @@ impl AppTrait for GlassApp {
         self.draw_window_buttons(ctx, app.dark || lyrics);
         let (left, right) = shell::title_insets(self.window_buttons);
         let left = left.max(phone::back_inset(&app, metrics, self.window_buttons));
-        chrome::set_title_bar_insets(left, right);
+        shell::keep_from_title_bar(ctx, left, right);
         // A carried row keeps the hand closed wherever the pointer goes.
         if self.track_drag.is_some()
             || self.queue_sidebar.carrying()
